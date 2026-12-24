@@ -2,7 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function middleware(request: NextRequest) {
-  let response = NextResponse.next({ request: { headers: request.headers } });
+  const response = NextResponse.next({ request: { headers: request.headers } });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -22,9 +22,12 @@ export async function middleware(request: NextRequest) {
     }
   );
 
-  const { data } = await supabase.auth.getSession();
+  const { data } = await supabase.auth.getUser();
+  const { data: isAdmin } = data.user
+    ? await supabase.rpc("is_admin")
+    : { data: false };
 
-  if (request.nextUrl.pathname.startsWith("/admin/dashboard") && !data.session) {
+  if (!isAdmin) {
     return NextResponse.redirect(new URL("/admin/login", request.url));
   }
 
@@ -32,5 +35,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/dashboard/:path*"],
+  matcher: ["/admin/dashboard/:path*", "/admin/audit/:path*"],
 };

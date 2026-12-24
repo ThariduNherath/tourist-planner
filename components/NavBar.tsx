@@ -4,33 +4,32 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePlan } from "@/components/PlanContext";
+import { useLang } from "@/components/LanguageContext";
+import Toggles from "@/components/Toggles";
 
 const links = [
-  { href: "/", label: "Home" },
-  { href: "/places", label: "Places" },
-  { href: "/map", label: "Map" },
-  { href: "/plan", label: "My Plan" },
-  { href: "/admin/login", label: "Admin" },
+  { href: "/", key: "home" },
+  { href: "/places", key: "places" },
+  { href: "/map", key: "map" },
+  { href: "/plan", key: "plan" },
+  { href: "/account", key: "account" },
+  { href: "/admin/login", key: "admin" },
 ];
 
 export default function NavBar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { items } = usePlan();
+  const { t } = useLang();
   const navRef = useRef<HTMLElement | null>(null);
 
-  // Route වෙනස් වන විට මෙනුව ස්වයංක්‍රීයව වසන්න
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
-  // මෙනුවට පිටතින් ක්ලික් කළහොත් මෙනුව වසන්න
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
-      if (
-        navRef.current &&
-        !navRef.current.contains(event.target as Node)
-      ) {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     }
@@ -47,7 +46,7 @@ export default function NavBar() {
   return (
     <header
       ref={navRef}
-      className="no-print sticky top-0 z-50 bg-transparent backdrop-blur-md border-b border-white/10"
+      className="no-print sticky top-0 z-50 bg-transparent backdrop-blur-md border-b border-border/40"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
         <Link
@@ -72,7 +71,7 @@ export default function NavBar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden sm:flex items-center gap-6 text-sm font-medium text-muted">
+        <nav className="hidden sm:flex items-center gap-4 md:gap-6 text-sm font-medium text-muted">
           {links.map((l) => (
             <Link
               key={l.href}
@@ -81,7 +80,7 @@ export default function NavBar() {
                 pathname === l.href ? "text-ink" : ""
               }`}
             >
-              {l.label}
+              {t(l.key)}
               {l.href === "/plan" && items.length > 0 && (
                 <span className="ml-1.5 inline-flex items-center justify-center w-4 h-4 text-[10px] rounded-full bg-gold text-bg font-bold">
                   {items.length}
@@ -95,6 +94,10 @@ export default function NavBar() {
             </Link>
           ))}
         </nav>
+
+        <div className="hidden sm:block">
+          <Toggles />
+        </div>
 
         {/* Hamburger Toggle Button */}
         <button
@@ -137,15 +140,18 @@ export default function NavBar() {
                   isActive ? "text-ink font-semibold" : ""
                 }`}
               >
-                <span>{l.label}</span>
+                <span>{t(l.key)}</span>
                 {l.href === "/plan" && items.length > 0 && (
                   <span className="inline-flex items-center justify-center px-2 py-0.5 text-xs rounded-full bg-gold text-bg font-bold">
-                    {items.length} Places
+                    {items.length}
                   </span>
                 )}
               </Link>
             );
           })}
+          <div className="pt-3">
+            <Toggles />
+          </div>
         </nav>
       </div>
     </header>

@@ -238,3 +238,24 @@ html, body {
     font-style: italic;
     margin-top: 22px;
   }
+
+  :root {
+  --c-bg: 18 33 28; --c-surface: 27 47 40; --c-surface2: 32 58 48; --c-border: 47 73 60;
+  --c-gold: 227 175 98; --c-gold-hover: 237 195 133; --c-jade: 46 115 80; --c-jade-light: 76 146 113;
+  --c-terracotta: 201 139 94; --c-ink: 245 241 230; --c-muted: 143 163 150;
+}
+html.light {
+  --c-bg: 246 243 234; --c-surface: 255 255 255; --c-surface2: 239 234 217; --c-border: 217 210 189;
+  --c-gold: 183 121 31; --c-gold-hover: 156 102 20; --c-jade: 46 115 80; --c-jade-light: 60 128 98;
+  --c-terracotta: 180 85 47; --c-ink: 27 47 40; --c-muted: 95 111 102;
+}
+html.light, html.light body {
+  background-color: #F6F3EA;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(46,115,80,0.10) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(227,175,98,0.18) 0px, transparent 50%);
+  color: #1B2F28;
+}
+html.light .leaflet-popup-content-wrapper, html.light .leaflet-popup-tip { background: #fff; color: #1B2F28; border-color: #D9D2BD; }
+html.light .leaflet-control-zoom a { background: #fff !important; color: #1B2F28 !important; border-color: #D9D2BD !important; }
+html[lang="si"] body { font-family: var(--font-si), var(--font-body), sans-serif; }

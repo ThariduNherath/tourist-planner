@@ -11,7 +11,7 @@ Visitors can:
 - browse places, search, sort, and filter by category
 - read descriptions, opening hours, entry fee, best time to visit, facilities, travel tips, and distance
 - view places on an interactive map and open directions in Google Maps
-- build a one-day plan: add stops, reorder them, set time spent at each stop
+- build a one day plan: add stops, reorder them, set time spent at each stop
 - see arrival and leave times, distance and estimated travel time between stops, and opening-hours warnings
 - copy the plan or print / save it as PDF
 

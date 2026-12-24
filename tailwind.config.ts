@@ -6,15 +6,21 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        bg: "#12211C",
-        surface: "#1B2F28",
-        surface2: "#203A30",
-        border: "#2F493C",
-        gold: { DEFAULT: "#E3AF62", hover: "#EDC385" },
-        jade: { DEFAULT: "#2E7350", light: "#4C9271" },
-        terracotta: "#C98B5E",
-        ink: "#F5F1E6",
-        muted: "#8FA396",
+        bg: "rgb(var(--c-bg) / <alpha-value>)",
+        surface: "rgb(var(--c-surface) / <alpha-value>)",
+        surface2: "rgb(var(--c-surface2) / <alpha-value>)",
+        border: "rgb(var(--c-border) / <alpha-value>)",
+        gold: {
+          DEFAULT: "rgb(var(--c-gold) / <alpha-value>)",
+          hover: "rgb(var(--c-gold-hover) / <alpha-value>)",
+        },
+        jade: {
+          DEFAULT: "rgb(var(--c-jade) / <alpha-value>)",
+          light: "rgb(var(--c-jade-light) / <alpha-value>)",
+        },
+        terracotta: "rgb(var(--c-terracotta) / <alpha-value>)",
+        ink: "rgb(var(--c-ink) / <alpha-value>)",
+        muted: "rgb(var(--c-muted) / <alpha-value>)",
       },
       fontFamily: {
         display: ["var(--font-display)", "serif"],

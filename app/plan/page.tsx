@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePlaces } from "@/components/DataContext";
 import { usePlan } from "@/components/PlanContext";
 import { useToast } from "@/components/Toast";
+import { useRoadLegs } from "@/components/useRoadLegs";
 import MapViewLoader from "@/components/MapViewLoader";
 import {
   haversine,
@@ -16,13 +17,16 @@ import {
 } from "@/lib/utils";
 
 const DISCLAIMER =
-  "Travel times are rough estimates (straight-line distance × 1.4, with an average speed that adjusts to each leg unless you override it). Please verify opening hours before visiting.";
+  "Travel times use real road routes (OSRM) when available, otherwise a straight-line estimate. Please verify opening hours before visiting.";
+
 export default function PlanPage() {
   const { places, loading } = usePlaces();
   const { items, move, remove, setMins, clear } = usePlan();
   const toast = useToast();
   const [start, setStart] = useState("09:00");
   const [speed, setSpeed] = useState(0);
+  const ordered = items.flatMap((i) => places.find((x) => x.id === i.id) ?? []);
+  const legs = useRoadLegs(ordered);
 
   if (loading) return <p className="text-muted text-sm">Loading...</p>;
 
@@ -32,8 +36,9 @@ export default function PlanPage() {
   });
   let t = toMin(start);
   const rows = stops.map((s, i) => {
-    const km = i ? haversine(stops[i - 1].p, s.p) : 0;
-    const travel = i ? travelMin(km, speed || autoSpeed(km)) : 0;
+    const road = i ? legs[`${stops[i - 1].p.id}>${s.p.id}`] : undefined;
+    const km = i ? (road ? road.km : haversine(stops[i - 1].p, s.p)) : 0;
+    const travel = i ? (road ? road.min : travelMin(km, speed || autoSpeed(km))) : 0;
     const arrive = t + travel,
       leave = arrive + s.mins;
     t = leave;
@@ -54,6 +59,13 @@ export default function PlanPage() {
         )
         .join("\n");
     navigator.clipboard?.writeText(txt).then(() => toast("Plan copied"));
+  };
+
+  const share = () => {
+    const s = encodeURIComponent(btoa(JSON.stringify(items)));
+    navigator.clipboard
+      ?.writeText(`${window.location.origin}/plan?s=${s}`)
+      .then(() => toast("Share link copied"));
   };
 
   const downloadPDF = () => window.print();
@@ -117,7 +129,7 @@ export default function PlanPage() {
           </p>
         </div>
         <div className="flex gap-4 text-sm">
-          <div className="flex items-center gap-2 font-medium text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center gap-2 font-medium text-xs sm:text-sm">
             {/* Copy Plan Button */}
             <button
               onClick={copy}
@@ -134,6 +146,14 @@ export default function PlanPage() {
                 <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
               </svg>
               Copy plan
+            </button>
+
+            {/* Share Link Button */}
+            <button
+              onClick={share}
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-border bg-surface text-ink hover:border-gold hover:text-gold transition-all duration-300 shadow-sm active:scale-95"
+            >
+              Share link
             </button>
 
             {/* Download PDF Button */}

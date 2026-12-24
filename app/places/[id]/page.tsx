@@ -5,6 +5,9 @@ import { usePlaces } from "@/components/DataContext";
 import { usePlan } from "@/components/PlanContext";
 import { useToast } from "@/components/Toast";
 import MapViewLoader from "@/components/MapViewLoader";
+import WeatherBadge from "@/components/WeatherBadge";
+import Reviews from "@/components/Reviews";
+import FavouriteButton from "@/components/FavouriteButton";
 import { hoursText } from "@/lib/utils";
 
 export default function PlaceDetailPage() {
@@ -70,6 +73,7 @@ export default function PlaceDetailPage() {
               <p className="text-muted text-xs font-mono uppercase tracking-wide">Best Time to Visit</p>
               <p className="font-mono text-ink mt-1">{place.best_time || "Not specified"}</p>
             </div>
+            <WeatherBadge lat={place.latitude} lng={place.longitude} />
           </div>
 
           <div className="bg-surface border border-border rounded-lg p-4">
@@ -104,6 +108,9 @@ export default function PlaceDetailPage() {
             >
               Get directions
             </a>
+            <div className="flex justify-center">
+              <FavouriteButton placeId={place.id} />
+            </div>
             <button
               onClick={() => { toggle(place.id); toast(inPlan ? "Removed from plan" : "Added to your plan"); }}
               className={`w-full px-6 py-2.5 rounded-lg font-medium text-sm transition-all ${
@@ -117,6 +124,8 @@ export default function PlaceDetailPage() {
           </div>
         </aside>
       </div>
+
+      <Reviews placeId={place.id} />
     </div>
   );
 }
