@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePlaces } from "@/components/DataContext";
 import { usePlan } from "@/components/PlanContext";
 import { useToast } from "@/components/Toast";
-import { useRoadLegs } from "@/components/useRoadLegs";
+import { useRoadRoute } from "@/components/useRoadRoute";
 import MapViewLoader from "@/components/MapViewLoader";
 import {
   haversine,
@@ -26,7 +26,7 @@ export default function PlanPage() {
   const [start, setStart] = useState("09:00");
   const [speed, setSpeed] = useState(0);
   const ordered = items.flatMap((i) => places.find((x) => x.id === i.id) ?? []);
-  const legs = useRoadLegs(ordered);
+  const road = useRoadRoute(ordered);
 
   if (loading) return <p className="text-muted text-sm">Loading...</p>;
 
@@ -36,9 +36,9 @@ export default function PlanPage() {
   });
   let t = toMin(start);
   const rows = stops.map((s, i) => {
-    const road = i ? legs[`${stops[i - 1].p.id}>${s.p.id}`] : undefined;
-    const km = i ? (road ? road.km : haversine(stops[i - 1].p, s.p)) : 0;
-    const travel = i ? (road ? road.min : travelMin(km, speed || autoSpeed(km))) : 0;
+    const leg = i ? road?.legs[i - 1] : undefined;
+    const km = i ? (leg ? leg.km : haversine(stops[i - 1].p, s.p)) : 0;
+    const travel = i ? (leg ? leg.min : travelMin(km, speed || autoSpeed(km))) : 0;
     const arrive = t + travel,
       leave = arrive + s.mins;
     t = leave;
@@ -76,18 +76,17 @@ export default function PlanPage() {
         <p className="text-muted mb-3">Your trail is empty.</p>
         <Link
           href="/places"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gold/40 text-sm font-medium text-gold hover:bg-gold hover:text-bg transition-all duration-300 shadow-sm group"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-gold/40 text-sm font-medium text-gold hover:bg-gold hover:text-bg transition-all"
         >
-          Browse places to add
-          <span className="transform transition-transform group-hover:translate-x-1">
-            →
-          </span>
+          Browse places to add →
         </Link>
       </div>
     );
 
   const inp =
     "bg-bg border border-border rounded-lg px-2 py-1 text-ink focus:outline-none focus:border-gold";
+  const btn =
+    "px-3.5 py-1.5 rounded-full border border-border bg-surface text-ink hover:border-gold hover:text-gold transition-all active:scale-95";
   const today = new Date().toLocaleDateString("en-GB", {
     day: "numeric",
     month: "long",
@@ -102,9 +101,7 @@ export default function PlanPage() {
           <h1 className="print-title">Kandy Day Visit Planner</h1>
           <p className="print-subtitle">Your personalised one-day itinerary</p>
           <div className="print-meta">
-            <span>
-              {rows.length} stop{rows.length !== 1 ? "s" : ""}
-            </span>
+            <span>{rows.length} stop{rows.length !== 1 ? "s" : ""}</span>
             <span>·</span>
             <span>≈{totalKm.toFixed(1)} km total</span>
             <span>·</span>
@@ -119,85 +116,19 @@ export default function PlanPage() {
 
       <div className="flex flex-wrap items-end justify-between gap-3 mb-6 no-print">
         <div>
-          <h1 className="font-display text-3xl text-ink mb-1">
-            My One-Day Trail
-          </h1>
+          <h1 className="font-display text-3xl text-ink mb-1">My One-Day Trail</h1>
           <p className="text-muted text-sm font-mono">
-            {rows.length} stop{rows.length !== 1 ? "s" : ""} · ≈
-            {totalKm.toFixed(1)} km · ≈{totalTravel} min travel · ends ~
-            {minToStr(rows[rows.length - 1].leave)}
+            {rows.length} stop{rows.length !== 1 ? "s" : ""} · ≈{totalKm.toFixed(1)} km · ≈
+            {totalTravel} min travel · ends ~{minToStr(rows[rows.length - 1].leave)}
           </p>
         </div>
-        <div className="flex gap-4 text-sm">
-          <div className="flex flex-wrap items-center gap-2 font-medium text-xs sm:text-sm">
-            {/* Copy Plan Button */}
-            <button
-              onClick={copy}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-gold/40 bg-gold/10 text-gold hover:bg-gold hover:text-bg transition-all duration-300 shadow-sm active:scale-95"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-3.5 h-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-              </svg>
-              Copy plan
-            </button>
-
-            {/* Share Link Button */}
-            <button
-              onClick={share}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-border bg-surface text-ink hover:border-gold hover:text-gold transition-all duration-300 shadow-sm active:scale-95"
-            >
-              Share link
-            </button>
-
-            {/* Download PDF Button */}
-            <button
-              onClick={downloadPDF}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-border bg-surface text-ink hover:border-gold hover:text-gold transition-all duration-300 shadow-sm active:scale-95"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-3.5 h-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                />
-              </svg>
-              Download PDF
-            </button>
-
-            {/* Clear Button */}
-            <button
-              onClick={clear}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-transparent text-muted hover:text-terracotta hover:bg-terracotta/10 transition-all duration-300 active:scale-95"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                className="w-3.5 h-3.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                />
-              </svg>
-              Clear
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center gap-2 font-medium text-xs sm:text-sm">
+          <button onClick={copy} className={btn}>Copy plan</button>
+          <button onClick={share} className={btn}>Share link</button>
+          <button onClick={downloadPDF} className={btn}>Download PDF</button>
+          <button onClick={clear} className="px-3 py-1.5 text-muted hover:text-terracotta">
+            Clear
+          </button>
         </div>
       </div>
 
@@ -275,9 +206,7 @@ export default function PlanPage() {
                   )}
                   <p className="print-only print-desc">{r.p.description}</p>
                   {r.p.travel_tips && (
-                    <p className="print-only print-tips">
-                      💡 {r.p.travel_tips}
-                    </p>
+                    <p className="print-only print-tips">💡 {r.p.travel_tips}</p>
                   )}
                   <label className="no-print mt-2 flex items-center gap-2 text-xs text-muted">
                     Time here
@@ -295,8 +224,7 @@ export default function PlanPage() {
                   </label>
                   {r.warn && (
                     <p className="mt-2 text-xs text-terracotta bg-terracotta/10 rounded-lg px-3 py-2 no-print">
-                      ⚠ Visit falls outside opening hours. Adjust start time or
-                      order.
+                      ⚠ Visit falls outside opening hours. Adjust start time or order.
                     </p>
                   )}
                 </div>
@@ -331,7 +259,7 @@ export default function PlanPage() {
           </p>
         </div>
         <div className="no-print h-80 md:h-[480px] md:sticky md:top-24 rounded-xl overflow-hidden border border-border">
-          <MapViewLoader places={rows.map((r) => r.p)} height="100%" route />
+<MapViewLoader places={rows.map((r) => r.p)} height="100%" route path={road?.line} legs={road?.legs} />
         </div>
       </div>
     </div>

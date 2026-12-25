@@ -259,3 +259,6 @@ html.light, html.light body {
 html.light .leaflet-popup-content-wrapper, html.light .leaflet-popup-tip { background: #fff; color: #1B2F28; border-color: #D9D2BD; }
 html.light .leaflet-control-zoom a { background: #fff !important; color: #1B2F28 !important; border-color: #D9D2BD !important; }
 html[lang="si"] body { font-family: var(--font-si), var(--font-body), sans-serif; }
+
+.route-flow { animation: routeFlow 1.2s linear infinite; }
+@keyframes routeFlow { to { stroke-dashoffset: -15; } }
